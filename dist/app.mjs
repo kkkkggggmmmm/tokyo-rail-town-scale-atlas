@@ -2,11 +2,10 @@ import {mergeNetworkData,allRoutes,belongsToRoute,comparisonRoute,routeDestinati
 import {areaSortKey} from './district-areas.mjs';
 import {themeIcon,sectionTitle,themeSummary,themeBoard} from './theme-view.mjs';
 import {MAP_METRICS,GROUP_NAMES,benchmark,composition,fixedScale,quantityRadius,quantityFeatures,scopeOutline,lineSlice,lineInsights,searchSuggestions} from './atlas-insights.mjs';
-import {METRIC_DETAILS,THEMES,stationValue,stationPrefectures,parseExplorerState,serializeExplorerState,filterStations,metricCoverage,missingReason} from './explorer-model.mjs';
+import {METRIC_DETAILS,THEMES,stationValue,stationPrefectures,parseExplorerState,serializeExplorerState,filterStations,missingReason} from './explorer-model.mjs';
 import {studentSection as renderStudentSection,districtView,districtRows,districtAreaView,cafeView,cafeRows} from './supplement-views.mjs';
-import {studentCount,studentShare,filterDistricts,districtTotal,moneyLabel,DISTRICT_METRICS,districtSortPatch} from './supplements.mjs';
+import {studentCount,studentShare,DISTRICT_METRICS,districtSortPatch} from './supplements.mjs';
 const PREFECTURES={'11':'埼玉県','12':'千葉県','13':'東京都','14':'神奈川県','unknown':'都県公表分を未確認'};
-const COLORS={'pc_jr_chuo_rapid':'#be6133','pc_jr_sobu_local':'#a88623','pc_jr_keihin_tohoku_negishi':'#318298','pc_tokyu_toyoko':'#b84c5a','pc_odakyu_odawara':'#3972a6','pc_tobu_tojo':'#705b99','pc_tokyo_metro_ginza':'#c8872a','pc_tsukuba_express':'#367963'};
 const TITLES={restaurants:'飲食店数',retail:'小売事業所数',employees:'全産業の従業者数'};
 const DETAIL_TITLES={...TITLES,apparel:'衣服・身の回り品店'};
 const UNITS={restaurants:'店',retail:'事業所',employees:'人',apparel:'店'};
@@ -21,9 +20,7 @@ export function stationMetric(data,station,key){const components=data.meshContex
 export function routeSummary(data,id){const stations=routeStations(data,id),meshes=[...new Set(stations.map(s=>s.meshCode))];const samples=meshes.map(mesh=>stations.find(s=>s.meshCode===mesh));const metrics=Object.fromEntries(Object.keys(TITLES).map(key=>{const values=samples.map(s=>stationMetric(data,s,key)).filter(v=>v!==null);return[key,{median:median(values),count:values.length,total:meshes.length}]}));const access=stations.filter(s=>typeof s.ridership?.value==='number');return {id,stationCount:stations.length,meshCount:meshes.length,metrics,accessCount:access.length,accessMedian:median(access.map(s=>s.ridership.value)),routeCountMedian:median(stations.map(s=>s.officialRouteCount))};}
 export function evaluateRoutes(data){const rows=data.routes.map(r=>({...r,...routeSummary(data,r.id)}));for(const row of rows){row.ranks={};for(const key of Object.keys(TITLES)){const value=row.metrics[key].median;const others=rows.filter(r=>r.metrics[key].median!==null);row.ranks[key]=value===null?null:1+others.filter(r=>r.metrics[key].median>value).length;}const eligible=Object.values(row.metrics).every(m=>m.total>0&&m.count/m.total>=.9)&&rows.every(r=>Object.values(r.metrics).every(m=>m.median!==null));row.meanRank=eligible?Object.values(row.ranks).reduce((a,b)=>a+b,0)/3:null;}return rows;}
 function sourceLink(url,label='出典'){return `<a class="source" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a>`;}
-function statusLabel(status){return ({suppressed:'秘匿',not_published:'非公表',missing:'未取得',structural_zero:'公表上の0',observed_zero:'公表上の0',not_observed:'未取得',source_not_available:'未取得'})[status]||'数値なし';}
 function metric(label,value,unit,detail,url){return `<div class="metric"><span class="metric-label">${label}</span><div class="metric-value ${value===null?'unavailable':''}">${value===null?'未取得・非公表':formatValue(value)}${value===null?'':`<span class="unit">${unit}</span>`}</div><small>${detail}${url?sourceLink(url):''}</small></div>`;}
-function obsValue(obs){return typeof obs?.value==='number'?formatValue(obs.value):statusLabel(obs?.status);}
 function csvEscape(v){return '"'+String(v??'').replaceAll('"','""')+'"';}
 export function routeCsv(data,id,studentData){const headers=['駅ID','駅名','駅利用公表値','駅利用単位','駅利用年度','原資料の路線数','経済メッシュ','対象範囲','飲食店数','小売事業所数','全産業従業者数','衣服・身の回り品店数','経済統計時点','大学大学院在学者_居住人数','住民に占める割合_%','在学者統計時点'];return '\uFEFF'+[headers,...routeStations(data,id).map(s=>[s.id,s.name,s.ridership?.value,'人/日・事業者別基準',2024,s.officialRouteCount,s.meshCode,'駅を含む500m区画の都県別公表分（複数都県区画は集約なし）',...Object.keys(DETAIL_TITLES).map(k=>stationMetric(data,s,k)),'2021-06-01',studentCount(studentData,s),studentShare(data,studentData,s),'2020-10-01'])].map(r=>r.map(csvEscape).join(',')).join('\r\n');}
 

@@ -8,7 +8,11 @@ const data=load('data'),students=load('students'),districts=load('commercial-dis
 test('camera and comparison basis survive URL round trip and invalid camera is rejected',()=>{
  const s={...parseExplorerState('',data),camera:[139.66,35.7,12.4],lineCamera:[139.42,35.8,10.5],profileCamera:[139.75,35.7,14.1],outline:true,mapMetric:'retail',benchmark:'line',from:2,to:8};
  assert.deepEqual(parseExplorerState(serializeExplorerState(s),data),s);
- for(const v of ['','1,2','999,35,10','139,95,10','139,35,100','x,35,10'])assert.equal(parseCamera(v),null);
+ for(const v of ['','1,2','999,35,10','139,95,10','139,35,100','x,35,10']){
+  assert.equal(parseCamera(v),null);
+  const state=parseExplorerState('#'+new URLSearchParams({cam:v,lcam:v,pcam:v}),data);
+  assert.equal(state.camera,null);assert.equal(state.lineCamera,null);assert.equal(state.profileCamera,null);
+ }
  assert.deepEqual(parseCamera('139,35,10'),[139,35,10]);
 });
 test('numeric circles are area proportional, have a fixed global scale and deduplicate meshes',()=>{

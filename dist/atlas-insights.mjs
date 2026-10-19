@@ -1,9 +1,9 @@
-import {allRoutes,belongsToRoute,comparisonRoute,stationCaption} from './network-model.mjs';
-import {METRIC_DETAILS,stationValue,stationPrefectures} from './explorer-model.mjs';
+import {belongsToRoute,comparisonRoute,stationCaption} from './network-model.mjs';
+import {stationValue,stationPrefectures} from './explorer-model.mjs';
+export {parseCamera} from './explorer-model.mjs';
 export const MAP_METRICS=['restaurants','retail','apparel','employees','university','studentShare','population','routeCount'];
 export const GROUP_NAMES={stations:'駅',routes:'沿線（駅順確定）',officialRoutes:'正式路線（掲載範囲内）',districts:'商業地区',municipalities:'自治体'};
 const median=values=>{const a=values.filter(Number.isFinite).sort((a,b)=>a-b);return a.length?(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2:null};
-export function parseCamera(raw){if(!raw)return null;const a=raw.split(',').map(Number);return a.length===3&&a.every(Number.isFinite)&&a[0]>=-180&&a[0]<=180&&a[1]>=-85&&a[1]<=85&&a[2]>=7&&a[2]<=17?a:null;}
 export function uniqueSamples(stations,key){return [...new Map(stations.map(s=>[key==='routeCount'?s.groupId:s.meshCode,s])).values()];}
 export function benchmark(data,students,station,key,{scope='all',line='all',stations}={}){
  if(key==='ridership')return {median:null,count:0,total:0,unit:'',reason:'事業者によって集計基準が異なるため比較基準を計算しません。'};

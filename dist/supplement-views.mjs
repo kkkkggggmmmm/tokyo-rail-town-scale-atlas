@@ -1,5 +1,5 @@
 import {DISTRICT_AREAS,filterAreas,rankAreas} from './district-areas.mjs';
-import {studentShare,filterDistricts,districtTotal,moneyLabel,DISTRICT_METRICS,rankDistricts} from './supplements.mjs';
+import {studentShare,districtTotal,moneyLabel,DISTRICT_METRICS,rankDistricts} from './supplements.mjs';
 const PREF={'11':'埼玉県','12':'千葉県','13':'東京都','14':'神奈川県'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number.isFinite(v)?new Intl.NumberFormat('ja-JP',{maximumFractionDigits:1}).format(v):'—';
